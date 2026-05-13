@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Sand Theft Monitoring System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body class="login-page">
+    
+    <!-- Government Header -->
+    <header class="govt-header">
+        <div class="container">
+            <img src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2745%27 fill=%27%23FF9933%27/%3E%3Ctext x=%2750%27 y=%2758%27 text-anchor=%27middle%27 fill=%27%230A2240%27 font-size=%2720%27 font-weight=%27700%27%3EGOI%3C/text%3E%3C/svg%3E" alt="Government of India Emblem" class="govt-emblem">
+            <div class="govt-title">
+                <div class="govt-title-english" data-i18n="government">Government of India</div>
+                <div class="govt-title-sub" data-i18n="dept">Public Works Department - Mining & Geology Wing</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Registration Container -->
+    <main class="login-container">
+        <div class="login-card">
+            <!-- Portal Title -->
+            <div class="login-title">
+                <h1 data-i18n="registerTitle">Register New Account</h1>
+                <h2 data-i18n="portalTitle">Sand Theft Monitoring System</h2>
+            </div>
+
+            <!-- Alert Messages -->
+            <div id="alertMessage" style="display: none; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; text-align: center;"></div>
+
+            <!-- Registration Form -->
+            <form id="registerForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="officerId" class="form-label"><i class="fas fa-id-badge"></i> <span data-i18n="officerId">Officer ID</span> *</label>
+                    <input type="text" id="officerId" class="form-input" 
+                           placeholder="e.g., tn001, tn002" required>
+                    <small style="color: var(--gray); font-size: 0.85rem;" data-i18n="uniqueIdHint">Unique identifier for your account</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="name" class="form-label"><i class="fas fa-user"></i> <span data-i18n="fullName">Full Name</span> *</label>
+                    <input type="text" id="name" class="form-input" 
+                           data-i18n-placeholder="fullName" placeholder="Full Name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label"><i class="fas fa-lock"></i> <span data-i18n="password">Password</span> *</label>
+                    <input type="password" id="password" class="form-input" 
+                           data-i18n-placeholder="password" placeholder="Password" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label"><i class="fas fa-lock"></i> <span data-i18n="confirmPassword">Confirm Password</span> *</label>
+                    <input type="password" id="confirmPassword" class="form-input" 
+                           data-i18n-placeholder="confirmPassword" placeholder="Confirm Password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="state" class="form-label"><i class="fas fa-flag"></i> <span data-i18n="state">State</span> *</label>
+                    <select id="state" class="form-select" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="district" class="form-label"><i class="fas fa-map-marker-alt"></i> <span data-i18n="district">District</span> *</label>
+                    <select id="district" class="form-select" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="language" class="form-label"><i class="fas fa-language"></i> <span data-i18n="language">Language</span></label>
+                    <select id="language" class="form-select" required>
+                        <option value="en" selected data-i18n="langEnglishDefault">English (Default)</option>
+                        <option value="hi" data-i18n="langHindi">Hindi</option>
+                        <option value="ta" data-i18n="langTamil">Tamil</option>
+                        <option value="other" data-i18n="langOtherRegional">Other Regional Language</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label"><i class="fas fa-envelope"></i> <span data-i18n="email">Email</span> (Optional)</label>
+                    <input type="email" id="email" class="form-input" 
+                           placeholder="officer@example.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone" class="form-label"><i class="fas fa-phone"></i> <span data-i18n="phone">Phone</span> (Optional)</label>
+                    <input type="tel" id="phone" class="form-input" 
+                           placeholder="Enter phone number">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    <i class="fas fa-user-plus"></i> <span data-i18n="registerBtn">Create Account</span>
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <p style="color: var(--gray); margin-bottom: 0.5rem;" data-i18n="alreadyHaveAccount">Already have an account?</p>
+                <a href="login.html" style="color: var(--accent-saffron); font-weight: 600;">
+                    <i class="fas fa-sign-in-alt"></i> <span data-i18n="loginHere">Login Here</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Government Footer -->
+    <footer class="govt-footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="#" data-i18n="termsOfUse">Terms of Use</a>
+                <a href="#" data-i18n="privacyPolicy">Privacy Policy</a>
+                <a href="#" data-i18n="helpDesk">Help Desk</a>
+                <a href="#" data-i18n="contact">Contact</a>
+            </div>
+            <p data-i18n="footer">© 2024 Government of India | Powered by IT Department</p>
+        </div>
+    </footer>
+
+    <script src="static/js/i18n.js"></script>
+
+    <!-- Registration Script -->
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        function showAlert(message, type = 'error') {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.textContent = message;
+            alertDiv.style.display = 'block';
+            
+            if (type === 'error') {
+                alertDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+                alertDiv.style.border = '1px solid #EF4444';
+                alertDiv.style.color = '#EF4444';
+            } else if (type === 'success') {
+                alertDiv.style.background = 'rgba(16, 185, 129, 0.2)';
+                alertDiv.style.border = '1px solid #10B981';
+                alertDiv.style.color = '#10B981';
+            }
+            
+            setTimeout(() => {
+                if (type !== 'success') {
+                    alertDiv.style.display = 'none';
+                }
+            }, 5000);
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const officerId = document.getElementById('officerId').value.trim();
+            const name = document.getElementById('name').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const state = document.getElementById('state').value;
+            const district = document.getElementById('district').value;
+            const language = document.getElementById('language').value;
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            
+            // Validation
+            if (!officerId || !name || !password || !confirmPassword || !state || !district || !language) {
+                showAlert((window.SandTheftI18n && SandTheftI18n.t('requiredFields')) || 'Please fill in all required fields.');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showAlert((window.SandTheftI18n && SandTheftI18n.t('passwordMismatch')) || 'Passwords do not match');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAlert((window.SandTheftI18n && SandTheftI18n.t('passwordMinLength')) || 'Password must be at least 6 characters long');
+                return;
+            }
+
+            localStorage.setItem('sandTheftLanguage', language);
+            
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${(window.SandTheftI18n && SandTheftI18n.t('creatingAccount')) || 'Creating Account...'}`;
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        officer_id: officerId,
+                        name: name,
+                        password: password,
+                        district: district,
+                        email: email || null,
+                        phone: phone || null
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert((window.SandTheftI18n && SandTheftI18n.t('registrationSuccess')) || 'Registration successful! Redirecting to login...', 'success');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    showAlert(data.message || ((window.SandTheftI18n && SandTheftI18n.t('registrationFailed')) || 'Registration failed'));
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showAlert((window.SandTheftI18n && SandTheftI18n.t('connectionError')) || 'Connection error. Please ensure server is running.');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

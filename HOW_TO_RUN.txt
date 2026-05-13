@@ -1,0 +1,342 @@
+╔══════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                      ║
+║                     🚀 HOW TO RUN THE SYSTEM - QUICK GUIDE                          ║
+║                     Government of Tamil Nadu - Sand Theft Detection                 ║
+║                                                                                      ║
+╚══════════════════════════════════════════════════════════════════════════════════════╝
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  STEP 1: INSTALL MYSQL (One-time setup)                                             │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   📥 Download XAMPP:  https://www.apachefriends.org/download.html
+   
+   💿 Install XAMPP
+      └─ Choose default installation path
+   
+   ▶️  Start XAMPP Control Panel
+      └─ Click "Start" next to "MySQL"
+      └─ MySQL should show green status
+   
+   ✅ MySQL is now running on port 3306
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  STEP 2: START THE SERVER (Every time)                                              │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   📂 Open folder:  E:\sandtheft
+   
+   🖱️  Double-click:  start_server.bat
+   
+   ⏳ Wait for initialization...
+      
+      You'll see:
+      ╔════════════════════════════════════════════════════════╗
+      ║   Sand Theft Detection Backend Server                 ║
+      ║   Government of Tamil Nadu                            ║
+      ╠════════════════════════════════════════════════════════╣
+      ║   Server running on http://localhost:5000             ║
+      ║   WebSocket server ready                              ║
+      ╚════════════════════════════════════════════════════════╝
+      
+      Default Login:
+      Officer ID: tn123
+      Password: tn123
+   
+   ✅ Server is now running!
+   
+   ⚠️  DO NOT CLOSE THIS WINDOW!
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  STEP 3: ACCESS THE DASHBOARD                                                       │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   🌐 Open Chrome/Firefox/Edge
+   
+   📍 Go to:  http://localhost:5000/login.html
+   
+   📝 Login with:
+      ┌─────────────────────────────┐
+      │ Officer ID:  tn123          │
+      │ Password:    tn123          │
+      │ District:    Chennai        │
+      └─────────────────────────────┘
+   
+   🔘 Click "Login"
+   
+   ✅ You're now in the dashboard!
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  STEP 4: CREATE NEW USER (Optional)                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   🌐 Go to:  http://localhost:5000/register.html
+   
+   📝 Fill in:
+      ┌─────────────────────────────┐
+      │ Officer ID:  your_id        │
+      │ Full Name:   Your Name      │
+      │ Password:    ******         │
+      │ District:    Your District  │
+      └─────────────────────────────┘
+   
+   🔘 Click "Create Account"
+   
+   ✅ Login with your new credentials!
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  STEP 5: SETUP ESP32 (Hardware)                                                     │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   A) INSTALL ARDUINO LIBRARIES
+   ─────────────────────────────
+   
+   Open Arduino IDE → Tools → Manage Libraries
+   
+   Install these libraries:
+      ✓ LiquidCrystal_I2C
+      ✓ HX711
+      ✓ TinyGPS++
+      ✓ ESP32Servo
+      ✓ WebSockets by Markus Sattler
+      ✓ ArduinoJson by Benoit Blanchon
+   
+   
+   B) UPDATE CODE
+   ──────────────
+   
+   📂 Open:  esp32_updated.ino
+   
+   🔧 Change these lines:
+   
+      const char* ssid = "YOUR_WIFI_NAME";         ← Your WiFi name
+      const char* password = "YOUR_WIFI_PASSWORD";  ← Your WiFi password
+      const char* ws_host = "192.168.1.100";        ← Your PC's IP
+   
+   💡 To find your PC's IP:
+      Windows:  Press Win+R → type "cmd" → type "ipconfig"
+      Look for: IPv4 Address . . . . : 192.168.1.XXX
+   
+   
+   C) UPLOAD TO ESP32
+   ──────────────────
+   
+   📤 Tools → Board → ESP32 Dev Module
+   📤 Tools → Port → Select your COM port
+   📤 Click Upload button (→)
+   
+   ⏳ Wait for "Done uploading"
+   
+   🔍 Open Serial Monitor (115200 baud)
+      You should see:
+      "WiFi Connected"
+      "IP: 192.168.1.XXX"
+      "WebSocket Connected"
+   
+   ✅ ESP32 is now connected!
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  STEP 6: CONNECT HARDWARE                                                           │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   Wire ESP32 according to this pinout:
+   
+   ┌────────────────────┬──────────────┬──────────────────┐
+   │ Component          │ ESP32 Pin    │ Purpose          │
+   ├────────────────────┼──────────────┼──────────────────┤
+   │ HX711 DT           │ GPIO 18      │ Weight Data      │
+   │ HX711 SCK          │ GPIO 19      │ Weight Clock     │
+   │ Vibration Sensor   │ GPIO 4       │ Vibration Input  │
+   │ Alarm (Relay 1)    │ GPIO 25      │ Alarm Control    │
+   │ Emergency Light    │ GPIO 26      │ Light Control    │
+   │ Tollgate (Servo)   │ GPIO 5       │ Servo Motor      │
+   │ GPS RX             │ GPIO 16      │ GPS Serial       │
+   │ GPS TX             │ GPIO 17      │ GPS Serial       │
+   │ LCD SDA            │ GPIO 21      │ I2C Data         │
+   │ LCD SCL            │ GPIO 22      │ I2C Clock        │
+   └────────────────────┴──────────────┴──────────────────┘
+   
+   Power:
+   ├─ ESP32:  5V via USB or VIN
+   ├─ Sensors: 3.3V or 5V as per specs
+   └─ Relays:  5V
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  STEP 7: TEST THE SYSTEM                                                            │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   ✅ Check server terminal - should show "Device update" messages
+   
+   ✅ Check dashboard - should show:
+      • Green connection indicator (top right)
+      • Real-time weight updates
+      • Tollgate status
+      • GPS coordinates (when available)
+   
+   ✅ Test manual controls:
+      • Click "Open" on Tollgate - servo should move
+      • Click "Activate" on Alarm - relay should click
+      • Click "Turn On" on Emergency Light - light should turn on
+   
+   ✅ Test automatic detection:
+      • Add weight >1000g → Alarm + Light + Tollgate closes
+      • Shake vibration sensor → Alert appears on dashboard
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  DASHBOARD FEATURES                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   📊 LIVE MONITORING
+      ├─ Weight Sensor (real-time)
+      ├─ Vibration Status
+      ├─ GPS Location
+      ├─ Tollgate Position
+      ├─ Alarm Status
+      └─ Emergency Light Status
+   
+   🎛️  MANUAL CONTROLS
+      ├─ Open/Close Tollgate
+      ├─ Activate/Deactivate Alarm
+      └─ Turn On/Off Emergency Light
+   
+   🚨 ALERT SYSTEM
+      ├─ View all alerts
+      ├─ See GPS locations
+      ├─ Acknowledge alerts
+      └─ Filter by type
+   
+   👤 USER MANAGEMENT
+      ├─ Login/Logout
+      ├─ Create new accounts
+      └─ View activity logs
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  TROUBLESHOOTING                                                                     │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   ❌ "MySQL connection error"
+   ───────────────────────────
+   Solution:
+      1. Open XAMPP Control Panel
+      2. Click "Start" next to MySQL
+      3. Wait for green status
+      4. Restart server (start_server.bat)
+   
+   
+   ❌ "ModuleNotFoundError"
+   ────────────────────────
+   Solution:
+      Close server window
+      Run manually:
+         cd E:\sandtheft
+         venv\Scripts\activate
+         pip install -r requirements.txt
+         python server.py
+   
+   
+   ❌ "ESP32 won't connect to WiFi"
+   ────────────────────────────────
+   Solution:
+      1. Check WiFi SSID and password in code
+      2. Ensure it's 2.4GHz WiFi (not 5GHz)
+      3. Try moving ESP32 closer to router
+      4. Check Serial Monitor for error messages
+   
+   
+   ❌ "Dashboard shows disconnected"
+   ─────────────────────────────────
+   Solution:
+      1. Verify server is running
+      2. Press F12 in browser → check Console
+      3. Refresh the page
+      4. Clear browser cache
+   
+   
+   ❌ "Can't login"
+   ────────────────
+   Solution:
+      1. Check if server is running
+      2. Try default login: tn123 / tn123
+      3. Check MySQL is running
+      4. Check browser console (F12) for errors
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  DAILY USAGE                                                                         │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   MORNING (Start of Day)
+   ─────────────────────
+   1. Start XAMPP MySQL
+   2. Double-click start_server.bat
+   3. Power on ESP32
+   4. Login to dashboard
+   5. Verify all systems are green
+   
+   
+   DURING THE DAY
+   ──────────────
+   1. Monitor dashboard for alerts
+   2. Acknowledge alerts as they come
+   3. Check GPS locations of incidents
+   4. Use manual controls if needed
+   
+   
+   EVENING (End of Day)
+   ───────────────────
+   1. Review day's alerts
+   2. Export reports (if needed)
+   3. Logout from dashboard
+   4. Close server window (Ctrl+C)
+   5. Stop MySQL in XAMPP
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  IMPORTANT NOTES                                                                     │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   ⚠️  SECURITY
+      • Change default password (tn123) after first login
+      • Create unique passwords for each officer
+      • Don't share credentials
+   
+   💾 BACKUP
+      • MySQL database is in: C:\xampp\mysql\data\sand_theft_db
+      • Backup regularly using phpMyAdmin or mysqldump
+   
+   🔥 FIREWALL
+      • Allow port 5000 in Windows Firewall
+      • Allow port 3306 for MySQL
+   
+   🌐 NETWORK
+      • ESP32 and PC must be on same WiFi network
+      • Use static IP for PC if possible
+      • Note down PC's IP for ESP32 configuration
+
+
+┌──────────────────────────────────────────────────────────────────────────────────────┐
+│  SUPPORT                                                                             │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+
+   📧 Email:  support@tnpwd.gov.in
+   📞 Phone:  +91-44-XXXX-XXXX
+   🏢 Dept:   PWD Mining & Geology Wing
+   🌐 Portal: http://tnmines.gov.in
+
+
+╔══════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                      ║
+║                          ✅ SYSTEM READY TO USE!                                     ║
+║                                                                                      ║
+║               For detailed documentation, see README.md                             ║
+║                                                                                      ║
+╚══════════════════════════════════════════════════════════════════════════════════════╝

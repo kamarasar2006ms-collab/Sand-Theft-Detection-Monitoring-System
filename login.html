@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Sand Theft Monitoring System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body class="login-page">
+    
+    <!-- Government Header -->
+    <header class="govt-header">
+        <div class="container">
+            <img src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2745%27 fill=%27%23FF9933%27/%3E%3Ctext x=%2750%27 y=%2758%27 text-anchor=%27middle%27 fill=%27%230A2240%27 font-size=%2720%27 font-weight=%27700%27%3EGOI%3C/text%3E%3C/svg%3E" alt="Government of India Emblem" class="govt-emblem">
+            <div class="govt-title">
+                <div class="govt-title-english" data-i18n="government">Government of India</div>
+                <div class="govt-title-sub" data-i18n="dept">Public Works Department - Mining & Geology Wing</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Container -->
+    <main class="login-container">
+        <div class="login-card">
+            <!-- Emblem -->
+            <div class="login-emblem">
+                <img src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2745%27 fill=%27%23FF9933%27/%3E%3Ctext x=%2750%27 y=%2758%27 text-anchor=%27middle%27 fill=%27%230A2240%27 font-size=%2720%27 font-weight=%27700%27%3EGOI%3C/text%3E%3C/svg%3E" alt="Government of India Emblem">
+            </div>
+
+            <!-- Portal Title -->
+            <div class="login-title">
+                <h1 data-i18n="portalTitle">Sand Theft Monitoring System</h1>
+                <h2 data-i18n="loginTitle">Login</h2>
+            </div>
+
+            <!-- Alert Messages -->
+            <div id="alertMessage" style="display: none; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; text-align: center;"></div>
+
+            <!-- Login Form -->
+            <form id="loginForm" autocomplete="off">
+                <div class="form-group">
+                    <label for="officerId" class="form-label"><i class="fas fa-id-badge"></i> <span data-i18n="officerId">Officer ID</span></label>
+                    <input type="text" id="officerId" class="form-input" 
+                           data-i18n-placeholder="officerId" placeholder="Officer ID" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label"><i class="fas fa-lock"></i> <span data-i18n="password">Password</span></label>
+                    <input type="password" id="password" class="form-input" 
+                           data-i18n-placeholder="password" placeholder="Password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="state" class="form-label"><i class="fas fa-flag"></i> <span data-i18n="state">State</span></label>
+                    <select id="state" class="form-select" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="district" class="form-label"><i class="fas fa-map-marker-alt"></i> <span data-i18n="district">District</span></label>
+                    <select id="district" class="form-select" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="language" class="form-label">
+                        <i class="fas fa-language"></i> <span data-i18n="language">Language</span>
+                    </label>
+                    <select id="language" class="form-select" required>
+                        <option value="en" selected data-i18n="langEnglishDefault">English (Default)</option>
+                        <option value="hi" data-i18n="langHindi">Hindi</option>
+                        <option value="ta" data-i18n="langTamil">Tamil</option>
+                        <option value="other" data-i18n="langOtherRegional">Other Regional Language</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> <span data-i18n="loginBtn">Login</span>
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <p style="color: var(--gray); margin-bottom: 0.5rem;" data-i18n="dontHaveAccount">Don't have an account?</p>
+                <a href="register.html" style="color: var(--accent-saffron); font-weight: 600;">
+                    <i class="fas fa-user-plus"></i> <span data-i18n="registerNewAccount">Register New Account</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Government Footer -->
+    <footer class="govt-footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="#" data-i18n="termsOfUse">Terms of Use</a>
+                <a href="#" data-i18n="privacyPolicy">Privacy Policy</a>
+                <a href="#" data-i18n="helpDesk">Help Desk</a>
+                <a href="#" data-i18n="contact">Contact</a>
+            </div>
+            <p data-i18n="footer">© 2024 Government of India | Powered by IT Department</p>
+            <p style="margin-top: 0.5rem; font-size: 0.75rem;">
+                <span data-i18n="portalVersionHint">Portal Version 2.1.0 | Best viewed in Chrome, Firefox, Edge</span>
+            </p>
+        </div>
+    </footer>
+
+    <script src="static/js/i18n.js"></script>
+
+    <!-- Login Script -->
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        function showAlert(message, type = 'error') {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.textContent = message;
+            alertDiv.style.display = 'block';
+            
+            if (type === 'error') {
+                alertDiv.style.background = 'rgba(239, 68, 68, 0.2)';
+                alertDiv.style.border = '1px solid #EF4444';
+                alertDiv.style.color = '#EF4444';
+            } else if (type === 'success') {
+                alertDiv.style.background = 'rgba(16, 185, 129, 0.2)';
+                alertDiv.style.border = '1px solid #10B981';
+                alertDiv.style.color = '#10B981';
+            }
+            
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const officerId = document.getElementById('officerId').value.trim();
+            const password = document.getElementById('password').value;
+            const state = document.getElementById('state').value;
+            const district = document.getElementById('district').value;
+            const language = document.getElementById('language').value;
+            
+            if (!officerId || !password || !state || !district || !language) {
+                showAlert((window.SandTheftI18n && SandTheftI18n.t('requiredFields')) || 'Please fill in all required fields.');
+                return;
+            }
+
+            localStorage.setItem('sandTheftLanguage', language);
+            
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        officer_id: officerId,
+                        password: password,
+                        district: district
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('Login successful! Redirecting...', 'success');
+                    
+                    // Store user info in session storage for quick access
+                    sessionStorage.setItem('sandTheftUser', JSON.stringify({ ...data.user, language, state, district }));
+                    
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    showAlert(data.message || 'Invalid credentials');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showAlert('Connection error. Please ensure server is running.');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        // Check if already logged in
+        fetch(`${API_BASE}/api/auth/session`, {
+            credentials: 'include'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.authenticated) {
+                window.location.href = 'dashboard.html';
+            }
+        })
+        .catch(error => console.error('Session check error:', error));
+    </script>
+</body>
+</html>

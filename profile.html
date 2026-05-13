@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Sand Theft Monitoring System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <main class="main-content" style="margin-left: 0;">
+            <nav class="top-navbar">
+                <div class="navbar-left">
+                    <div class="navbar-title">
+                        <h2 data-i18n="officerProfile">Officer Profile</h2>
+                        <p id="profileSub">Loading...</p>
+                    </div>
+                </div>
+                <div class="navbar-right">
+                    <div class="form-group" style="margin: 0 0.75rem 0 0; min-width: 180px;">
+                        <select id="language" class="form-select" aria-label="Language">
+                            <option value="en" selected data-i18n="langEnglishDefault">English (Default)</option>
+                            <option value="hi" data-i18n="langHindi">Hindi</option>
+                            <option value="ta" data-i18n="langTamil">Tamil</option>
+                            <option value="other" data-i18n="langOtherRegional">Other Regional Language</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" id="backBtn" type="button">
+                        <i class="fas fa-arrow-left"></i> <span data-i18n="back">Back</span>
+                    </button>
+                    <button class="logout-btn" id="logoutBtn" type="button">
+                        <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="dashboard-content">
+                <section>
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title"><i class="fas fa-user"></i> <span data-i18n="profile">Profile</span></h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="device-grid" style="grid-template-columns: 1fr;">
+                                <div class="device-card active" style="text-align:left;">
+                                    <h4 class="device-name" data-i18n="accountDetails">Account Details</h4>
+                                    <p style="color: var(--gray); margin: 0.25rem 0;"><span data-i18n="officerId">Officer ID</span>: <strong id="pOfficerId">--</strong></p>
+                                    <p style="color: var(--gray); margin: 0.25rem 0;"><span data-i18n="name">Name</span>: <strong id="pName">--</strong></p>
+                                    <p style="color: var(--gray); margin: 0.25rem 0;"><span data-i18n="district">District</span>: <strong id="pDistrict">--</strong></p>
+                                    <p style="color: var(--gray); margin: 0.25rem 0;"><span data-i18n="role">Role</span>: <strong id="pRole">--</strong></p>
+                                    <p style="color: var(--gray); margin: 0.25rem 0;"><span data-i18n="loginTime">Login time</span>: <strong id="pLoginTime">--</strong></p>
+
+                                    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem;">
+                                        <div class="form-group" style="margin: 0; min-width: 220px; flex: 1;">
+                                            <label for="state" class="form-label"><i class="fas fa-flag"></i> <span data-i18n="state">State</span></label>
+                                            <select id="state" class="form-select"></select>
+                                        </div>
+                                        <div class="form-group" style="margin: 0; min-width: 220px; flex: 1;">
+                                            <label for="district" class="form-label"><i class="fas fa-map-marker-alt"></i> <span data-i18n="district">District</span></label>
+                                            <select id="district" class="form-select"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="static/js/i18n.js"></script>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        function requireUser() {
+            const raw = sessionStorage.getItem('sandTheftUser');
+            if (!raw) {
+                window.location.href = 'login.html';
+                return null;
+            }
+            try {
+                return JSON.parse(raw);
+            } catch {
+                window.location.href = 'login.html';
+                return null;
+            }
+        }
+
+        function logout() {
+            // Best-effort server logout (works when backend is running)
+            fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
+            sessionStorage.removeItem('sandTheftUser');
+            window.location.href = 'login.html';
+        }
+
+        const user = requireUser();
+        if (user) {
+            // Prefer saved state/district from i18n storage if present
+            try {
+                if (window.SandTheftI18n) {
+                    const storedDistrict = window.SandTheftI18n.getDistrict ? window.SandTheftI18n.getDistrict() : '';
+                    const storedState = window.SandTheftI18n.getState ? window.SandTheftI18n.getState() : '';
+                    if (storedDistrict) user.district = storedDistrict;
+                    if (storedState) user.state = storedState;
+                }
+            } catch (e) {
+                // ignore
+            }
+
+            document.getElementById('pOfficerId').textContent = user.officerId || '--';
+            document.getElementById('pName').textContent = user.name || '--';
+            document.getElementById('pDistrict').textContent = user.district || '--';
+            document.getElementById('pRole').textContent = user.role || 'officer';
+            document.getElementById('pLoginTime').textContent = user.loginTime ? new Date(user.loginTime).toLocaleString() : '--';
+
+            const subKey = user.officerId ? 'loggedInAs' : 'loggedIn';
+            const sub = user.officerId ? (window.SandTheftI18n ? `${window.SandTheftI18n.t(subKey)} ${user.officerId}` : `Logged in as ${user.officerId}`) : (window.SandTheftI18n ? window.SandTheftI18n.t(subKey) : 'Logged in');
+            document.getElementById('profileSub').textContent = sub;
+
+            // Keep session storage updated with any storage-preferred values
+            sessionStorage.setItem('sandTheftUser', JSON.stringify(user));
+        }
+
+        // Keep sessionStorage in sync with location selector changes (when present)
+        (function bindLocationSync() {
+            const stateSelect = document.getElementById('state');
+            const districtSelect = document.getElementById('district');
+            if (!stateSelect && !districtSelect) return;
+
+            const persist = () => {
+                const raw = sessionStorage.getItem('sandTheftUser');
+                if (!raw) return;
+                let u;
+                try { u = JSON.parse(raw); } catch { return; }
+
+                if (stateSelect && stateSelect.value) u.state = stateSelect.value;
+                if (districtSelect && districtSelect.value) u.district = districtSelect.value;
+                sessionStorage.setItem('sandTheftUser', JSON.stringify(u));
+                if (districtSelect && districtSelect.value) {
+                    const pDistrict = document.getElementById('pDistrict');
+                    if (pDistrict) pDistrict.textContent = districtSelect.value;
+                }
+            };
+
+            if (stateSelect) stateSelect.addEventListener('change', persist);
+            if (districtSelect) districtSelect.addEventListener('change', persist);
+        })();
+
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        document.getElementById('backBtn').addEventListener('click', () => {
+            // Prefer dashboard, fallback to device-control
+            window.location.href = 'dashboard.html';
+        });
+    </script>
+</body>
+</html>

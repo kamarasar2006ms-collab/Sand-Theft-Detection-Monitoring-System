@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Sand Theft Monitoring System</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        
+        <!-- Sidebar Overlay (Mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ccircle cx=%2750%27 cy=%2750%27 r=%2745%27 fill=%27%23FF9933%27/%3E%3Ctext x=%2750%27 y=%2758%27 text-anchor=%27middle%27 fill=%27%230A2240%27 font-size=%2720%27 font-weight=%27700%27%3EGOI%3C/text%3E%3C/svg%3E" alt="Government of India Emblem">
+                <h3 data-i18n="portalTitle">Sand Theft Monitoring System</h3>
+                <p data-i18n="government">Government of India</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span data-i18n="navDashboard">Dashboard</span>
+                </a>
+                <a href="#devices" class="nav-item" data-section="devices">
+                    <i class="fas fa-microchip"></i>
+                    <span data-i18n="navDevices">Device Controls</span>
+                </a>
+                <a href="#map" class="nav-item" data-section="map">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <span data-i18n="navMap">Live Map</span>
+                </a>
+                <a href="#detections" class="nav-item" data-section="detections">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span data-i18n="navDetections">Detection Details</span>
+                </a>
+                <a href="#history" class="nav-item" data-section="history">
+                    <i class="fas fa-history"></i>
+                    <span data-i18n="navHistory">Activity Log</span>
+                </a>
+                <a href="#cameras" class="nav-item" data-section="cameras">
+                    <i class="fas fa-video"></i>
+                    <span data-i18n="navCameras">Camera Feeds</span>
+                </a>
+                <div style="border-top: 1px solid rgba(255,153,51,0.2); margin: 1rem 0;"></div>
+                <a href="#settings" class="nav-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span data-i18n="navSettings">Settings</span>
+                </a>
+                <a href="#reports" class="nav-item" data-section="reports">
+                    <i class="fas fa-file-alt"></i>
+                    <span data-i18n="navReports">Reports</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Top Navbar -->
+            <nav class="top-navbar">
+                <div class="navbar-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="navbar-title">
+                        <h2 data-i18n="controlDashboard">Control Dashboard</h2>
+                        <p id="currentDateTime" data-i18n="loading">Loading...</p>
+                    </div>
+                </div>
+                <div class="navbar-right">
+                    <div class="form-group" style="margin: 0 0.75rem 0 0; min-width: 180px;">
+                        <select id="language" class="form-select" aria-label="Language">
+                            <option value="en" selected data-i18n="langEnglishDefault">English (Default)</option>
+                            <option value="hi" data-i18n="langHindi">Hindi</option>
+                            <option value="ta" data-i18n="langTamil">Tamil</option>
+                            <option value="other" data-i18n="langOtherRegional">Other Regional Language</option>
+                        </select>
+                    </div>
+                    <button class="notification-btn" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="alertCount">5</span>
+                    </button>
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">OF</div>
+                        <div class="user-details">
+                            <h4 id="userName">Officer</h4>
+                            <p id="userDistrict">District</p>
+                        </div>
+                    </div>
+                    <a class="btn btn-secondary" href="profile.html" style="margin-right: 0.75rem; text-decoration: none;">
+                        <i class="fas fa-user"></i> <span data-i18n="profile">Profile</span>
+                    </a>
+                    <button class="logout-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                
+                <!-- Stats Cards Section -->
+                <section id="stats-section">
+                    <div class="stats-grid">
+                        <div class="stat-card active">
+                            <div class="stat-icon">
+                                <i class="fas fa-satellite-dish"></i>
+                            </div>
+                            <div class="stat-value" id="activeSensors">12</div>
+                                <div class="stat-label" data-i18n="activeSensors">Active Sensors</div>
+                        </div>
+                        <div class="stat-card alert">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                            <div class="stat-value" id="theftAlerts">3</div>
+                                <div class="stat-label" data-i18n="theftAlertsToday">Theft Alerts Today</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <div class="stat-value" id="motorsRunning">2</div>
+                                <div class="stat-label" data-i18n="motorsRunning">Motors Running</div>
+                        </div>
+                        <div class="stat-card info">
+                            <div class="stat-icon">
+                                <i class="fas fa-map-pin"></i>
+                            </div>
+                            <div class="stat-value" id="locationsMonitored">8</div>
+                                <div class="stat-label" data-i18n="locationsMonitored">Locations Monitored</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Profile Quick View -->
+                <section id="profile-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <i class="fas fa-id-card"></i> <span data-i18n="officerProfile">Officer Profile</span>
+                            </h3>
+                            <a href="profile.html" style="color: var(--accent-saffron); font-weight: 600; text-decoration: none;">
+                                <span data-i18n="viewFullProfile">View Full Profile</span>
+                            </a>
+                        </div>
+                        <div class="panel-body">
+                            <p style="color: var(--gray); margin: 0.25rem 0;"><span data-i18n="officerId">Officer ID</span>: <strong id="profileOfficerId">--</strong></p>
+                            <p style="color: var(--gray); margin: 0.25rem 0;"><span data-i18n="name">Name</span>: <strong id="profileName">--</strong></p>
+                            <p style="color: var(--gray); margin: 0.25rem 0;"><span data-i18n="district">District</span>: <strong id="profileDistrict">--</strong></p>
+                            <p style="color: var(--gray); margin: 0.25rem 0;"><span data-i18n="role">Role</span>: <strong id="profileRole">--</strong></p>
+
+                            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem;">
+                                <div class="form-group" style="margin: 0; min-width: 200px; flex: 1;">
+                                    <label for="state" class="form-label"><i class="fas fa-flag"></i> <span data-i18n="state">State</span></label>
+                                    <select id="state" class="form-select"></select>
+                                </div>
+                                <div class="form-group" style="margin: 0; min-width: 200px; flex: 1;">
+                                    <label for="district" class="form-label"><i class="fas fa-map-marker-alt"></i> <span data-i18n="district">District</span></label>
+                                    <select id="district" class="form-select"></select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Device Control Panel Section -->
+                <section id="devices-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <i class="fas fa-sliders-h"></i> <span data-i18n="deviceControlPanel">Device Control Panel</span>
+                            </h3>
+                            <span class="status-badge running">
+                                <span class="status-dot"></span> <span data-i18n="systemOnline">System Online</span>
+                            </span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="device-grid">
+                                <!-- Tollgate Control -->
+                                <div class="device-card" id="servoCard">
+                                    <div class="device-icon">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </div>
+                                    <h4 class="device-name" data-i18n="tollgate">Tollgate</h4>
+                                    <div class="device-status">
+                                        <span class="status-badge idle" id="servoStatus">
+                                            <span class="status-dot"></span> IDLE
+                                        </span>
+                                    </div>
+                                    <div class="servo-control">
+                                        <div class="servo-display">
+                                            <span id="servoAngle">90</span>°
+                                        </div>
+                                        <input type="range" min="0" max="180" value="90" 
+                                               class="servo-slider" id="servoSlider">
+                                    </div>
+                                    <div style="margin-top: 1rem;">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="servoToggle">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                        <span style="margin-left: 0.5rem; color: var(--gray);" data-i18n="power">Power</span>
+                                    </div>
+                                    <div class="device-timestamp">
+                                        <span data-i18n="lastUpdated">Last updated:</span> <span id="servoTimestamp">--</span>
+                                    </div>
+                                </div>
+
+                                <!-- Relay 1 - Emergency Light -->
+                                <div class="device-card" id="relay1Card">
+                                    <div class="device-icon">
+                                        <i class="fas fa-lightbulb"></i>
+                                    </div>
+                                    <h4 class="device-name" data-i18n="emergencyLight">Emergency Light</h4>
+                                    <div class="device-status">
+                                        <span class="status-badge closed" id="relay1Status">
+                                            <span class="status-dot"></span> OFF
+                                        </span>
+                                    </div>
+                                    <div style="margin: 1.5rem 0;">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="relay1Toggle">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <p style="color: var(--gray); font-size: 0.85rem;">
+                                        <span data-i18n="lightOnOff">Toggle light On/Off</span>
+                                    </p>
+                                    <div class="device-timestamp">
+                                        <span data-i18n="lastTriggered">Last triggered:</span> <span id="relay1Timestamp">--</span>
+                                    </div>
+                                </div>
+
+                                <!-- Relay 2 - Alarm -->
+                                <div class="device-card" id="relay2Card">
+                                    <div class="device-icon">
+                                        <i class="fas fa-bullhorn"></i>
+                                    </div>
+                                    <h4 class="device-name" data-i18n="alarm">Alarm</h4>
+                                    <div class="device-status">
+                                        <span class="status-badge idle" id="relay2Status">
+                                            <span class="status-dot"></span> <span data-i18n="statusInactive">INACTIVE</span>
+                                        </span>
+                                    </div>
+                                    <div style="margin: 1.5rem 0;">
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="relay2Toggle">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <p style="color: var(--gray); font-size: 0.85rem;">
+                                        <span data-i18n="alarmActivate">Activate/Deactivate alarm</span>
+                                    </p>
+                                    <div class="device-timestamp">
+                                        <span data-i18n="lastTriggered">Last triggered:</span> <span id="relay2Timestamp">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Live Map Section -->
+                <section id="map-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <i class="fas fa-map-marked-alt"></i> <span data-i18n="liveLocationMap">Live Location Map</span>
+                            </h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="map-filters">
+                                <select id="mapDistrictFilter">
+                                    <option value="all" data-i18n="allDistricts">All Districts</option>
+                                    <option value="tiruchirappalli" data-i18n="districtTiruchirappalli">Tiruchirappalli</option>
+                                    <option value="salem" data-i18n="districtSalem">Salem</option>
+                                    <option value="erode" data-i18n="districtErode">Erode</option>
+                                    <option value="thanjavur" data-i18n="districtThanjavur">Thanjavur</option>
+                                    <option value="cuddalore" data-i18n="districtCuddalore">Cuddalore</option>
+                                </select>
+                                <select id="mapStatusFilter">
+                                    <option value="all" data-i18n="allStatus">All Status</option>
+                                    <option value="normal" data-i18n="normal">Normal</option>
+                                    <option value="warning" data-i18n="warning">Warning</option>
+                                    <option value="alert" data-i18n="alert">Alert</option>
+                                </select>
+                            </div>
+                            <div class="map-container">
+                                <div id="map"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Detection Details Section -->
+                <section id="detections-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <i class="fas fa-clock"></i> <span data-i18n="detectionDetailsTiming">Detection Details & Timing</span>
+                            </h3>
+                        </div>
+                        <div class="panel-body">
+                            <!-- Timer Display -->
+                            <div class="timer-display" style="margin-bottom: 1.5rem;">
+                                <div class="timer-label">
+                                    <i class="fas fa-stopwatch"></i> <span data-i18n="timeSinceLastAlert">Time Since Last Alert:</span>
+                                </div>
+                                <div class="timer-value" id="alertTimer">00:45:23</div>
+                            </div>
+
+                            <!-- Detection Table -->
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="siteName">Site Name</th>
+                                            <th data-i18n="district">District</th>
+                                            <th data-i18n="gpsCoordinates">GPS Coordinates</th>
+                                            <th data-i18n="detectionTime">Detection Time</th>
+                                            <th data-i18n="duration">Duration</th>
+                                            <th data-i18n="alertLevel">Alert Level</th>
+                                            <th data-i18n="officer">Officer</th>
+                                            <th data-i18n="action">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="detectionTableBody">
+                                        <tr class="row-alert">
+                                            <td data-i18n="siteCauveryRiverbedSiteA">Cauvery Riverbed - Site A</td>
+                                            <td data-i18n="districtTiruchirappalli">Tiruchirappalli</td>
+                                            <td>10.7905° N, 78.7047° E</td>
+                                            <td>14:32:15</td>
+                                            <td data-i18n="duration45mins">45 mins</td>
+                                            <td><span class="alert-level critical" data-i18n="levelCritical">Critical</span></td>
+                                            <td>TN-PWD-1234</td>
+                                            <td><button class="btn btn-sm btn-danger" data-i18n="respond">Respond</button></td>
+                                        </tr>
+                                        <tr class="row-progress">
+                                            <td data-i18n="siteBhavaniJunction">Bhavani Junction</td>
+                                            <td data-i18n="districtErode">Erode</td>
+                                            <td>11.4500° N, 77.6833° E</td>
+                                            <td>12:15:00</td>
+                                            <td data-i18n="duration2h30m">2h 30m</td>
+                                            <td><span class="alert-level medium" data-i18n="levelMedium">Medium</span></td>
+                                            <td>TN-PWD-5678</td>
+                                            <td><button class="btn btn-sm btn-secondary" data-i18n="inProgress">In Progress</button></td>
+                                        </tr>
+                                        <tr class="row-resolved">
+                                            <td data-i18n="siteKollidamBranch">Kollidam Branch</td>
+                                            <td data-i18n="districtThanjavur">Thanjavur</td>
+                                            <td>10.7870° N, 79.1378° E</td>
+                                            <td>09:45:30</td>
+                                            <td data-i18n="duration1h15m">1h 15m</td>
+                                            <td><span class="alert-level low" data-i18n="levelLow">Low</span></td>
+                                            <td>TN-PWD-9012</td>
+                                            <td><button class="btn btn-sm btn-success" data-i18n="resolved">Resolved</button></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- History / Activity Log Section -->
+                <section id="history-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <i class="fas fa-history"></i> <span data-i18n="activityLogHistory">Activity Log / History</span>
+                            </h3>
+                        </div>
+                        <div class="panel-body">
+                            <!-- Filters -->
+                            <div class="history-filters">
+                                <input type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Search..." id="historySearch">
+                                <input type="date" id="historyDateFrom">
+                                <input type="date" id="historyDateTo">
+                                <select id="historyAlertFilter">
+                                    <option value="all" data-i18n="allLevels">All Levels</option>
+                                    <option value="critical" data-i18n="levelCritical">Critical</option>
+                                    <option value="high" data-i18n="levelHigh">High</option>
+                                    <option value="medium" data-i18n="levelMedium">Medium</option>
+                                    <option value="low" data-i18n="levelLow">Low</option>
+                                </select>
+                                <div class="export-buttons">
+                                    <button class="btn btn-sm btn-secondary" id="exportCSV">
+                                        <i class="fas fa-file-csv"></i> <span data-i18n="exportCsv">Export CSV</span>
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary" id="printReport">
+                                        <i class="fas fa-print"></i> <span data-i18n="print">Print</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- History Table -->
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th data-i18n="dateTime">Date & Time</th>
+                                            <th data-i18n="site">Site</th>
+                                            <th data-i18n="eventType">Event Type</th>
+                                            <th data-i18n="deviceTriggered">Device Triggered</th>
+                                            <th data-i18n="officer">Officer</th>
+                                            <th data-i18n="status">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="historyTableBody">
+                                        <!-- Populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Pagination -->
+                            <div class="pagination" id="historyPagination">
+                                <button disabled><i class="fas fa-chevron-left"></i></button>
+                                <button class="active">1</button>
+                                <button>2</button>
+                                <button>3</button>
+                                <button>4</button>
+                                <button>5</button>
+                                <button><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Camera Module Section -->
+                <section id="cameras-section">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <i class="fas fa-video"></i> <span data-i18n="cameraFeedsComingSoon">Camera Feeds (Coming Soon)</span>
+                            </h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="camera-grid">
+                                <div class="camera-card" onclick="openCameraModal('Site A – Cauvery Riverbed')">
+                                    <span class="camera-status">Offline</span>
+                                    <i class="fas fa-video-slash camera-icon"></i>
+                                    <div class="camera-label">Site A – Cauvery Riverbed</div>
+                                </div>
+                                <div class="camera-card" onclick="openCameraModal('Site B – Bhavani Junction')">
+                                    <span class="camera-status">Offline</span>
+                                    <i class="fas fa-video-slash camera-icon"></i>
+                                    <div class="camera-label">Site B – Bhavani Junction</div>
+                                </div>
+                                <div class="camera-card" onclick="openCameraModal('Site C – Kollidam Branch')">
+                                    <span class="camera-status">Offline</span>
+                                    <i class="fas fa-video-slash camera-icon"></i>
+                                    <div class="camera-label">Site C – Kollidam Branch</div>
+                                </div>
+                                <div class="camera-card" onclick="openCameraModal('Site D – Vaigai River')">
+                                    <span class="camera-status">Offline</span>
+                                    <i class="fas fa-video-slash camera-icon"></i>
+                                    <div class="camera-label">Site D – Vaigai River</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div><!-- End Dashboard Content -->
+
+            <!-- Government Footer -->
+            <footer class="govt-footer">
+                <div class="container">
+                    <p>
+                        <span id="footerDistrict">District</span> | 
+                        Officer ID: <span id="footerOfficerId">--</span> | 
+                        Portal Version 2.1.0
+                    </p>
+                    <p style="margin-top: 0.25rem;">
+                        © 2024 Government of India | IT Department
+                    </p>
+                </div>
+            </footer>
+
+        </main><!-- End Main Content -->
+
+    </div><!-- End Dashboard Layout -->
+
+    <!-- Alerts Drawer -->
+    <aside class="alerts-drawer" id="alertsDrawer">
+        <div class="alerts-header">
+            <h3><i class="fas fa-bell"></i> <span data-i18n="alertsNotifications">Alerts & Notifications</span></h3>
+            <button class="close-alerts" id="closeAlerts">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="alerts-list" id="alertsList">
+            <!-- Populated by JavaScript -->
+        </div>
+        <div class="alerts-footer">
+            <label class="sound-toggle" id="soundToggle">
+                <i class="fas fa-volume-up"></i>
+                <span data-i18n="soundOn">Sound On</span>
+            </label>
+            <button class="btn btn-sm btn-secondary" id="clearAllAlerts" data-i18n="clearAll">Clear All</button>
+        </div>
+    </aside>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 data-i18n="confirm">Confirm Action</h3>
+                <button class="modal-close" onclick="closeModal('confirmModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <p class="confirm-message" id="confirmMessage">
+                    Are you sure you want to perform this action?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('confirmModal')" data-i18n="cancel">Cancel</button>
+                <button class="btn btn-primary" id="confirmAction" data-i18n="confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Camera Modal -->
+    <div class="modal-overlay" id="cameraModal">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 id="cameraModalTitle" data-i18n="cameraFeed">Camera Feed</h3>
+                <button class="modal-close" onclick="closeModal('cameraModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="camera-modal-content">
+                    <i class="fas fa-video-slash"></i>
+                    <p data-i18n="liveFeedNotAvailable">Live Feed Not Available</p>
+                    <p style="font-size: 0.85rem; margin-top: 0.5rem;" data-i18n="hardwareIntegrationPending">Hardware Integration Pending</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script src="static/js/i18n.js"></script>
+    
+    <!-- Main Dashboard Script -->
+    <script src="static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="deviceControlPanel">Device Control Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="static/css/styles.css">
+    <style>
+        .device-control-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .device-card {
+            background: linear-gradient(135deg, #0A2240 0%, #061527 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 153, 51, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .device-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        
+        .device-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #FF9933;
+        }
+        
+        .device-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 153, 51, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .device-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .indicator-success { background: #10B981; }
+        .indicator-danger { background: #EF4444; }
+        .indicator-warning { background: #F59E0B; }
+        .indicator-inactive { background: #6B7280; animation: none; }
+        
+        .device-body {
+            margin: 1rem 0;
+        }
+        
+        .device-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+        }
+        
+        .status-label {
+            color: #C8A97A;
+            font-size: 0.9rem;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-success { background: #10B981; color: white; }
+        .status-danger { background: #EF4444; color: white; }
+        .status-warning { background: #F59E0B; color: white; }
+        .status-inactive { background: #6B7280; color: white; }
+        
+        .control-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+        
+        .btn-control {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-success {
+            background: #10B981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-danger {
+            background: #EF4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #DC2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        
+        .connection-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            z-index: 1000;
+        }
+        
+        .connection-indicator.connected {
+            background: #10B981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        
+        .connection-indicator.disconnected {
+            background: #EF4444;
+            animation: pulse 1s infinite;
+        }
+        
+        .blink {
+            animation: blink 0.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="connection-indicator" id="connectionStatus"></div>
+    
+    <header style="background: #0A2240; padding: 1.5rem; text-align: center; border-bottom: 2px solid #FF9933;">
+        <h1 style="color: #FF9933; margin: 0;" data-i18n="portalTitle">Sand Theft Monitoring System</h1>
+        <p style="color: #C8A97A; margin: 0.5rem 0 0;" data-i18n="government">Government of India</p>
+
+        <div style="max-width: 900px; margin: 1rem auto 0; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <div class="form-group" style="margin: 0; min-width: 200px;">
+                <select id="language" class="form-select" aria-label="Language">
+                    <option value="en" selected data-i18n="langEnglishDefault">English (Default)</option>
+                    <option value="hi" data-i18n="langHindi">Hindi</option>
+                    <option value="ta" data-i18n="langTamil">Tamil</option>
+                    <option value="other" data-i18n="langOtherRegional">Other Regional Language</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin: 0; min-width: 200px;">
+                <select id="state" class="form-select" aria-label="State"></select>
+            </div>
+            <div class="form-group" style="margin: 0; min-width: 200px;">
+                <select id="district" class="form-select" aria-label="District"></select>
+            </div>
+        </div>
+
+        <p style="color: #6B7280; font-size: 0.85rem; margin-top: 0.75rem;" id="lastSync" data-i18n="connecting">Connecting...</p>
+    </header>
+
+    <div class="device-control-panel">
+        
+        <!-- TOLLGATE CONTROL (Previously Servo Motor) -->
+        <div class="device-card">
+            <div class="device-header">
+                <div class="device-title">
+                    <div class="device-icon">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <span data-i18n="tollgate">Tollgate</span>
+                </div>
+                <div class="device-indicator" id="tollgateIndicator"></div>
+            </div>
+            
+            <div class="device-body">
+                <div class="device-status">
+                    <span class="status-label">Status:</span>
+                    <span class="status-badge status-success" id="tollgateStatus">OPEN</span>
+                </div>
+                
+                <div class="device-status">
+                    <span class="status-label">Angle:</span>
+                    <span style="color: white; font-weight: 600;" id="tollgateAngle">0°</span>
+                </div>
+                
+                <div class="control-buttons">
+                    <button class="btn-control btn-success" onclick="controlTollgate('open')">
+                        <i class="fas fa-unlock"></i> <span data-i18n="open">Open</span>
+                    </button>
+                    <button class="btn-control btn-danger" onclick="controlTollgate('close')">
+                        <i class="fas fa-lock"></i> <span data-i18n="close">Close</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ALARM CONTROL (Previously Relay 1 / LED) -->
+        <div class="device-card">
+            <div class="device-header">
+                <div class="device-title">
+                    <div class="device-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <span data-i18n="alarm">Alarm</span>
+                </div>
+                <div class="device-indicator" id="alarmIndicator"></div>
+            </div>
+            
+            <div class="device-body">
+                <div class="device-status">
+                    <span class="status-label">Status:</span>
+                    <span class="status-badge status-inactive" id="alarmStatus">INACTIVE</span>
+                </div>
+                
+                <div class="device-status">
+                    <span class="status-label">Last Triggered:</span>
+                    <span style="color: white; font-size: 0.85rem;" id="alarmLastTriggered">Never</span>
+                </div>
+                
+                <div class="control-buttons">
+                    <button class="btn-control btn-danger" onclick="controlAlarm('on')">
+                        <i class="fas fa-volume-up"></i> <span data-i18n="activate">Activate</span>
+                    </button>
+                    <button class="btn-control btn-success" onclick="controlAlarm('off')">
+                        <i class="fas fa-volume-mute"></i> <span data-i18n="deactivate">Deactivate</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMERGENCY LIGHT CONTROL (Previously Relay 2 / Buzzer) -->
+        <div class="device-card">
+            <div class="device-header">
+                <div class="device-title">
+                    <div class="device-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <span data-i18n="emergencyLight">Emergency Light</span>
+                </div>
+                <div class="device-indicator" id="emergencyLightIndicator"></div>
+            </div>
+            
+            <div class="device-body">
+                <div class="device-status">
+                    <span class="status-label">Status:</span>
+                    <span class="status-badge status-inactive" id="emergencyLightStatus">INACTIVE</span>
+                </div>
+                
+                <div class="device-status">
+                    <span class="status-label">Last Triggered:</span>
+                    <span style="color: white; font-size: 0.85rem;" id="emergencyLightLastTriggered">Never</span>
+                </div>
+                
+                <div class="control-buttons">
+                    <button class="btn-control btn-danger" onclick="controlEmergencyLight('on')">
+                        <i class="fas fa-power-off"></i> <span data-i18n="turnOn">Turn On</span>
+                    </button>
+                    <button class="btn-control btn-success" onclick="controlEmergencyLight('off')">
+                        <i class="fas fa-power-off"></i> <span data-i18n="turnOff">Turn Off</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- WEIGHT SENSOR -->
+        <div class="device-card">
+            <div class="device-header">
+                <div class="device-title">
+                    <div class="device-icon">
+                        <i class="fas fa-weight"></i>
+                    </div>
+                    <span>Weight Sensor</span>
+                </div>
+            </div>
+            
+            <div class="device-body">
+                <div class="device-status">
+                    <span class="status-label">Current Weight:</span>
+                    <span style="color: white; font-weight: 600; font-size: 1.25rem;" id="weightValue">0.0 g</span>
+                </div>
+                
+                <div class="device-status">
+                    <span class="status-label">Threshold:</span>
+                    <span style="color: #F59E0B;">1000 g</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIBRATION SENSOR -->
+        <div class="device-card">
+            <div class="device-header">
+                <div class="device-title">
+                    <div class="device-icon">
+                        <i class="fas fa-wave-square"></i>
+                    </div>
+                    <span>Vibration Sensor</span>
+                </div>
+            </div>
+            
+            <div class="device-body">
+                <div class="device-status">
+                    <span class="status-label">Status:</span>
+                    <span class="status-badge status-success" id="vibrationStatus">NORMAL</span>
+                </div>
+                
+                <div class="device-status">
+                    <span class="status-label">Sensitivity:</span>
+                    <span style="color: white;">HIGH</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- GPS MODULE -->
+        <div class="device-card">
+            <div class="device-header">
+                <div class="device-title">
+                    <div class="device-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <span>GPS Module</span>
+                </div>
+            </div>
+            
+            <div class="device-body">
+                <div class="device-status">
+                    <span class="status-label">Status:</span>
+                    <span class="status-badge status-inactive" id="gpsStatus">NO FIX</span>
+                </div>
+                
+                <div class="device-status">
+                    <span class="status-label">Latitude:</span>
+                    <span style="color: white; font-family: monospace;" id="gpsLat">--</span>
+                </div>
+                
+                <div class="device-status">
+                    <span class="status-label">Longitude:</span>
+                    <span style="color: white; font-family: monospace;" id="gpsLng">--</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div style="max-width: 1200px; margin: 2rem auto; padding: 0 2rem;">
+        <div class="device-card">
+            <div class="device-header">
+                <div class="device-title">
+                    <div class="device-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <span>Recent Alerts</span>
+                </div>
+            </div>
+            <div id="alertsList" style="margin-top: 1rem;">
+                <div style="color: #6B7280; text-align: center; padding: 2rem;">
+                    <span data-i18n="loading">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="static/js/i18n.js"></script>
+    <script src="static/js/device-control.js"></script>
+</body>
+</html>
